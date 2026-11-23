@@ -537,9 +537,11 @@ const APOutstanding = () => {
     } else {
       setIsLoading(true);
       try {
+        const formattedAsonDate = dayjs(formData.date, 'DD-MM-YYYY').format('YYYY-MM-DD');
+
         const response = await apiCalls(
           'get',
-          `/payable/getAPOutstanding?Asondate=${dayjs(formData.date).format('YYYY-DD-MM')}&orgId=${orgId}&partyname=${formData.partyName}&branch=${formData.branch}&finyear=${finYear}`
+          `/payable/getAPOutstanding?Asondate=${formattedAsonDate}&orgId=${orgId}&partyname=${formData.partyName}&branch=${formData.branch}&finyear=${finYear}`
         );
         if (response.status === true) {
           setRowData(response.paramObjectsMap.APOutstanding);
