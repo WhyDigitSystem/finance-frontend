@@ -195,13 +195,13 @@ const ConsolePaymentReport = () => {
         },
         {
           accessorKey: 'chequeNo',
-          header: 'Cheque No',
+          header: 'UTI No',
           size: 150,
           Cell: ({ cell }) => <div style={{ padding: 8 }}>{cell.getValue() || '-'}</div>
         },
         {
           accessorKey: 'chequeDate',
-          header: 'Cheque Date',
+          header: 'UTI Date',
           size: 130,
           Cell: ({ cell }) => <div style={{ padding: 8 }}>{formatDate(cell.getValue())}</div>
         },

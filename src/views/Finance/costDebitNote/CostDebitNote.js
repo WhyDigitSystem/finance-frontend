@@ -2331,7 +2331,7 @@ const CostDebitNote = ({ selectedRow }) => {
                 <div className="col-md-3 mb-3">
                   <FormControl fullWidth size="small">
                     <TextField
-                      label="UTR Reference"
+                      label="UTI Reference"
                       size="small"
                       name="utrRef"
                       multiline
@@ -2356,7 +2356,7 @@ const CostDebitNote = ({ selectedRow }) => {
                       value={formData.remarks}
                       onChange={handleInputChange}
                       // disabled={!!formData.originBill}
-                      disabled
+                      // disabled
                       error={!!fieldErrors.remarks}
                       helperText={fieldErrors.remarks}
                     />

@@ -291,8 +291,8 @@ function ReceiptReport() {
       ? [
           { accessorKey: 'docid', header: 'Doc ID', size: 80 },
           { accessorKey: 'docdate', header: 'Date', size: 80 },
-          { accessorKey: 'chequeNo', header: 'Cheque No', size: 80 },
-          { accessorKey: 'chequeDate', header: 'Cheque Date', size: 120 },
+          { accessorKey: 'chequeNo', header: 'UTI No', size: 80 },
+          { accessorKey: 'chequeDate', header: 'UTI Date', size: 120 },
           { accessorKey: 'customerName', header: 'Customer', size: 120 },
           {
             accessorKey: 'receiptAmount',
@@ -573,8 +573,8 @@ function ReceiptReport() {
           ? [
               'Doc ID',
               'Date',
-              'Cheque No',
-              'Cheque Date',
+              'UTI No',
+              'UTI Date',
               'Customer',
               'Receipt Amt',
               'On Account',

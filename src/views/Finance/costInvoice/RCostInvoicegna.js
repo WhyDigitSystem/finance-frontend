@@ -59,12 +59,12 @@ const RCostInvoicegna = ({ selectedRow }) => {
   //     getAllRCostInvoiceById({ original: selectedRow });
   //   }
   // }, [selectedRow]);
-    useEffect(() => {
-      if (selectedRow) {
-        setloading(true);
-        getAllRCostInvoiceById({ original: selectedRow });
-      }
-    }, [selectedRow]);
+  useEffect(() => {
+    if (selectedRow) {
+      setloading(true);
+      getAllRCostInvoiceById({ original: selectedRow });
+    }
+  }, [selectedRow]);
   const [chargeDetails, setChargeDetails] = useState([
     {
       id: 1,
@@ -355,7 +355,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
           orgId: rCostVO.orgId
         });
         setChargerCostInvoice(
-          rCostVO.chargeRCostInvoiceGnaVO.map((row) => ({
+          (rCostVO.normalCharges || []).map((row) => ({
             id: row.id,
             chargeAC: row.chargeName,
             tdsApplicable: row.tdsApplicable,
@@ -366,18 +366,32 @@ const RCostInvoicegna = ({ selectedRow }) => {
             fcAmount: row.fcAmt,
             lcAmount: row.lcAmt,
             billAmount: row.billAmt,
-            gtaAmount: row.gtaAmount,
-            gstAmt: row.gstAmt
+            gstAmt: row.gstAmt || 0,
+            taxfcAmt: row.taxfcAmt || 0,
+            gtaAmount: row.gtaAmount ?? ''
           }))
         );
         setTdsCostInvoiceDTO(
-          rCostVO.tdsRCostInvoiceGnaVO.map((row) => ({
+          (rCostVO.tdsRegisterCostInvoiceGnaVO || []).map((row) => ({
             id: row.id,
             tds: row.tds,
             tdsPer: row.tdsPer,
             section: row.section,
             totalTdsAmt: row.totalTdsAmt,
             tdsPerAmt: row.tdsPerAmt
+          }))
+        );
+
+        // Tax sub-table — populate from gstLines (optional but consistent with edit screen)
+        setChargeDetails(
+          (rCostVO.gstLines || []).map((row) => ({
+            id: row.id,
+            currency: row.currency,
+            chargeDesc: row.chargeName,
+            gstAmt: row.gstAmt,
+            gstPercent: row.gstPer,
+            billAmt: row.billAmt,
+            lcAmount: row.lcAmt
           }))
         );
         showToast(
@@ -399,86 +413,69 @@ const RCostInvoicegna = ({ selectedRow }) => {
       setModalOpen(false);
     }
   };
+
   useEffect(() => {
-    if (!editId) {
-      calculateTotals();
-      // calculateSummary();
-    }
-  }, []);
+    calculateTotals();
+  }, [chargerCostInvoice, tdsCostInvoiceDTO]);
 
   const calculateTotals = () => {
     let totalBillAmt = 0;
     let totalLcAmount = 0;
     let totalFcAmount = 0;
     let totgstAmt = 0;
-    let totgstPer = 0;
     let totgtaAmt = 0;
     let totfctaxAmt = 0;
 
-    const updatedChargerCostInvoice = chargerCostInvoice.map((item) => ({
-      ...item,
-      gstAmt: ((item.gstPer * item.lcAmount) / 100).toFixed(2),
-      taxfcAmt: ((item.gstPer * item.fcAmount) / 100).toFixed(2)
-    }));
-    updatedChargerCostInvoice.forEach((row) => {
+    chargerCostInvoice.forEach((row) => {
       totalLcAmount += parseFloat(row.lcAmount || 0);
       totalFcAmount += parseFloat(row.fcAmount || 0);
       totalBillAmt += parseFloat(row.billAmount || 0);
       totgstAmt += parseFloat(row.gstAmt || 0);
-      totgstPer += parseFloat(row.gstPer || 0);
       totgtaAmt += parseFloat(row.gtaAmount || 0);
       totfctaxAmt += parseFloat(row.taxfcAmt || 0);
     });
 
-    setChargerCostInvoice(updatedChargerCostInvoice);
+    const totalTds = tdsCostInvoiceDTO.reduce(
+      (acc, row) => acc + (parseFloat(row.tdsPer || 0) * totalLcAmount) / 100,
+      0
+    );
 
-    const totalTds = tdsCostInvoiceDTO.reduce((acc, row) => acc + (parseFloat(row.tdsPer || 0) * totalLcAmount) / 100, 0);
+    // Update TDS table amounts (only if they actually change, to avoid loops)
+    setTdsCostInvoiceDTO((prev) => {
+      let changed = false;
+      const next = prev.map((item) => {
+        const totalTdsAmt = ((totalLcAmount * (item.tdsPer || 0)) / 100).toFixed(2);
+        if (item.totalTdsAmt !== totalTdsAmt || item.tdsPerAmt !== totalTdsAmt) {
+          changed = true;
+          return { ...item, totalTdsAmt, tdsPerAmt: totalTdsAmt };
+        }
+        return item;
+      });
+      return changed ? next : prev;
+    });
 
-    const updatedTdsCostInvoiceDTO = tdsCostInvoiceDTO.map((item) => ({
-      ...item,
-      totalTdsAmt: ((totalLcAmount * (item.tdsPer || 0)) / 100).toFixed(2),
-      tdsPerAmt: ((totalLcAmount * (item.tdsPer || 0)) / 100).toFixed(2)
-    }));
-    setTdsCostInvoiceDTO(updatedTdsCostInvoiceDTO);
+    const isINR = chargerCostInvoice.some((item) => item.currency === 'INR');
+
     setFormData((prev) => ({
       ...prev,
-      netBillCurrAmt: updatedChargerCostInvoice.some((item) => item.currency === 'INR')
+      netBillCurrAmt: isINR
         ? (totalLcAmount + totgstAmt - totalTds).toFixed(2)
         : (totalFcAmount + totfctaxAmt).toFixed(2),
-      actBillCurrAmt: updatedChargerCostInvoice.some((item) => item.currency === 'INR')
+      actBillCurrAmt: isINR
         ? (totalLcAmount - totalTds).toFixed(2)
         : totalFcAmount.toFixed(2),
-      // netLcAmt: updatedChargerCostInvoice.some((item) => item.currency === 'INR')
-      //   ? ((totalLcAmount + totgstAmt) - totalTds).toFixed(2)
-      //   : (totalFcAmount + totgstPer).toFixed(2),
-      // actLcAmt: updatedChargerCostInvoice.some((item) => item.currency === 'INR')
-      //   ? (totalLcAmount - totalTds).toFixed(2)
-      //   : (totalFcAmount).toFixed(2),
       actLcAmt: totalLcAmount.toFixed(2),
-      netLcAmt: Math.round(totalLcAmount + totgstAmt - totalTds + totgtaAmt),
+      netLcAmt: Math.round(totalLcAmount + totgstAmt),
       taxAmountLc: totgstAmt.toFixed(2),
-      amtInWords: toWords(Math.round(totalLcAmount + totgstAmt - totalTds) + totgtaAmt).toUpperCase(),
-      roundOff: parseFloat(totalLcAmount + totgstAmt - totalTds - Math.round(totalLcAmount + totgstAmt - totalTds)).toFixed(2)
+      amtInWords: toWords(
+        Math.round(totalLcAmount + totgstAmt - totalTds) + totgtaAmt
+      ).toUpperCase(),
+      roundOff: parseFloat(
+        totalLcAmount + totgstAmt - totalTds - Math.round(totalLcAmount + totgstAmt - totalTds)
+      ).toFixed(2)
     }));
   };
-  // const calculateSummary = () => {
-  //   let totalBillAmt = 0;
-  //   let totalLcAmount = 0;
-  //   chargerCostInvoice.forEach((row) => {
-  //     totalLcAmount += parseFloat(row.lcAmount || 0);
-  //     totalBillAmt += parseFloat(row.fcAmount || 0);
-  //   });
-  //   const totalTds = tdsCostInvoiceDTO.reduce((acc, row) => acc + parseFloat(row.totalTdsAmt || 0), 0);
-  //   // const roundedValue = Math.round(totalLcAmount - totalTds);
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     // actBillCurrAmt: totalBillAmt.toFixed(2),
-  //     // actLcAmt: (totalBillAmt - totalTds).toFixed(2),
-  //     // netLcAmt: (totalLcAmount - totalTds).toFixed(2),
-  //     // roundOff: (roundedValue - (totalLcAmount - totalTds)).toFixed(2),
-  //     amtInWords: toWords(parseFloat(totalBillAmt)).toUpperCase()
-  //   }));
-  // };
+
   useEffect(() => {
     getAllCostInvoiceByOrgId();
     getRCostInvoiceDocId();
@@ -593,7 +590,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
           orgId: rCostVO.orgId
         });
         setChargerCostInvoice(
-          rCostVO.normalCharges.map((row) => ({
+          (rCostVO.normalCharges || []).map((row) => ({
             id: row.id,
             chargeAC: row.chargeName,
             currency: row.currency,
@@ -604,11 +601,14 @@ const RCostInvoicegna = ({ selectedRow }) => {
             fcAmount: row.fcAmt,
             lcAmount: row.lcAmt,
             billAmount: row.billAmt,
-            gtaAmount: row.gtaAmount
+            gstAmt: row.gstAmt || 0,
+            taxfcAmt: row.taxfcAmt || 0,
+            gtaAmount: row.gtaAmount ?? ''
           }))
         );
+
         setTdsCostInvoiceDTO(
-          rCostVO.tdsRCostInvoiceGnaVO.map((row) => ({
+          (rCostVO.tdsRegisterCostInvoiceGnaVO || []).map((row) => ({
             id: row.id,
             tds: row.tds,
             tdsPer: row.tdsPer,
@@ -617,8 +617,9 @@ const RCostInvoicegna = ({ selectedRow }) => {
             tdsPerAmt: row.tdsPerAmt
           }))
         );
+
         setChargeDetails(
-          rCostVO.gstLines.map((row) => ({
+          (rCostVO.gstLines || []).map((row) => ({
             id: row.id,
             currency: row.currency,
             chargeDesc: row.chargeName,
@@ -809,53 +810,42 @@ const RCostInvoicegna = ({ selectedRow }) => {
     setFormData((prevData) => ({ ...prevData, [field]: formattedDate }));
   };
 
-  const calculateChargesAmt = () => {
-    if (!Array.isArray(chargerCostInvoice) || chargerCostInvoice.length === 0) return;
-
-    const updatedCharges = chargerCostInvoice.map((item) => {
-      if (!item.exRate || !item.rate) return item;
-
-      const lcamt = parseFloat(item.exRate) * parseFloat(item.rate);
-      const billamt = parseFloat(item.exRate) * parseFloat(item.rate);
-      let fcamt = item.currency === 'INR' ? 0 : parseFloat(item.rate);
-      return { ...item, lcAmount: lcamt, fcAmount: fcamt, billAmount: billamt };
-    });
-    setChargerCostInvoice(updatedCharges);
-  };
-
   const handleRowUpdate = async (index, field, value) => {
     setChargerCostInvoice((prev) => {
       return prev.map((row, idx) => {
         if (idx === index) {
           const updatedRow = { ...row, [field]: value };
           const rate = Number(updatedRow.rate) || 0;
-          const selectedCurrencyData = exRates.find((currency) => currency.currency === updatedRow.currency);
+          const gstPer = Number(updatedRow.gstPer) || 0;
+
+          const selectedCurrencyData = exRates.find(
+            (currency) => currency.currency === updatedRow.currency
+          );
           const exRate = selectedCurrencyData?.buyingExRate || 1;
+
           const fcAmount = updatedRow.currency === 'INR' ? 0 : rate;
           const lcAmount = (rate * exRate).toFixed(2);
           const billAmount = rate;
+
+          // ✅ GTA Amount = Bill Amount + (Bill Amount × Tax %)
+          const gtaAmount = (rate + (rate * gstPer) / 100).toFixed(2);
+
+          // GST Amt on LC basis — used by Summary tab
+          const gstAmt = ((Number(lcAmount) * gstPer) / 100).toFixed(2);
+
           return {
             ...updatedRow,
-            // rate,
             exRate,
             fcAmount,
             lcAmount,
-            billAmount
+            billAmount,
+            gtaAmount,
+            gstAmt
           };
         }
         return row;
       });
     });
-
-    // setCostInvoiceErrors((prev) => {
-    //   const newErrors = [...prev];
-    //   const updatedErrors = {
-    //     ...newErrors[index],
-    //     [field]: !value ? `${field} is required` : ''
-    //   };
-    //   newErrors[index] = updatedErrors;
-    //   return newErrors;
-    // });
   };
   const handleAddRow = () => {
     if (isLastRowEmpty(chargerCostInvoice)) {
@@ -1026,9 +1016,9 @@ const RCostInvoicegna = ({ selectedRow }) => {
         branchCode: branchCode,
         finYear: finYear,
         branch: branch,
-        orgId: orgId,
-        tdsRCostInvoiceGnaDTO: tdsVO,
-        chargeRCostInvoiceGnaDTO: rCostVO,
+        orgId: parseInt(orgId),
+        tdsRegisterCostInvoiceGnaVO: tdsVO,
+        chargeRegisterCostInvoiceGnaDTO: rCostVO,
         vid: formData.vid,
         vdate: formData.vdate,
         creditDays: parseInt(formData.creditDays) || 0,
@@ -1133,7 +1123,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
 
   return (
     <>
-      {loading &&(
+      {loading && (
         <div style={{ position: 'fixed', top: '45%', left: '45%', zIndex: 9999 }}>
           <FancyLoader />
         </div>
@@ -1369,7 +1359,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
                     />
                   </FormControl>
                 </div>
-                <div className="col-md-3 mb-3">
+                {/* <div className="col-md-3 mb-3">
                   <FormControl fullWidth size="small">
                     <TextField
                       label="V Id"
@@ -1399,9 +1389,8 @@ const RCostInvoicegna = ({ selectedRow }) => {
                         format="DD-MM-YYYY"
                       />
                     </LocalizationProvider>
-                    {/* {fieldErrors.vdate && <p className="dateErrMsg">V Date is required</p>} */}
                   </FormControl>
-                </div>
+                </div> */}
                 <div className="col-md-3 mb-3">
                   <FormControl size="small" variant="outlined" fullWidth error={!!fieldErrors.stateCode}>
                     <InputLabel id="demo-simple-select-label">{<span>State Code</span>}</InputLabel>
@@ -1700,7 +1689,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
                                     <th className="table-header">Charge / Expense A/C</th>
                                     <th className="table-header">TDS Applicable</th>
                                     <th className="table-header">Currency</th>
-                                    <th className="table-header">Ex Rate</th>
+                                    {/* <th className="table-header">Ex Rate</th> */}
                                     <th className="table-header">Rate</th>
                                     <th className="table-header">Tax Percentage</th>
                                     <th className="table-header">FC Amount</th>
@@ -1873,7 +1862,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
                                                 ))}
                                             </select>
                                           </td>
-                                          <td className="border px-2 py-2">
+                                          {/* <td className="border px-2 py-2">
                                             <input
                                               type="number"
                                               value={row.exRate}
@@ -1909,7 +1898,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
                                                 {costInvoiceErrors[index].exRate}
                                               </div>
                                             )}
-                                          </td>
+                                          </td> */}
                                           <td className="border px-2 py-2">
                                             <input
                                               type="number"
@@ -2083,7 +2072,7 @@ const RCostInvoicegna = ({ selectedRow }) => {
                                               type="text"
                                               value={row.gtaAmount ? row.gtaAmount : ''}
                                               style={{ width: '100px' }}
-                                              // disabled
+                                              disabled
                                               onChange={(e) => {
                                                 const value = e.target.value;
                                                 const numericRegex = /^[0-9]*$/;

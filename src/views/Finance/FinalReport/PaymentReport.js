@@ -304,6 +304,8 @@ function PaymentReport() {
             align: 'right'
           }
         },
+        { accessorKey: 'chequeno', header: 'UTI No', size: 80 },
+        { accessorKey: 'chequedate', header: 'UTI Date', size: 120 },
         {
           accessorKey: 'onaccount',
           header: 'On Account',
@@ -414,8 +416,6 @@ function PaymentReport() {
         },
         { accessorKey: 'docid', header: 'Doc ID', size: 80 },
         { accessorKey: 'docdate', header: 'Date', size: 80 },
-        { accessorKey: 'chequeno', header: 'Cheque No', size: 80 },
-        { accessorKey: 'chequedate', header: 'Cheque Date', size: 120 },
       ]
       : [
         { accessorKey: 'partyname', header: 'Vendor Name', size: 200 },

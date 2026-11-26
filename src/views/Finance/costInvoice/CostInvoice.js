@@ -1593,7 +1593,7 @@ const CostInvoice = ({ selectedRow }) => {
       errors.supplierType = 'Supplier Type is required';
     }
     // if (!formData.utrRef) {
-    //   errors.utrRef = 'UTR Ref is required';
+    //   errors.utrRef = 'UTI Ref is required';
     // }
 
     let CostInvoiceValid = true;
@@ -2184,7 +2184,7 @@ const CostInvoice = ({ selectedRow }) => {
                 <div className="col-md-3 mb-3">
                   <FormControl fullWidth size="small">
                     <TextField
-                      label="UTR Reference"
+                      label="UTI Reference"
                       size="small"
                       name="utrRef"
                       multiline

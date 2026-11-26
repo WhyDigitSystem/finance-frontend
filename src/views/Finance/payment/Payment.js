@@ -557,8 +557,8 @@ const PaymentPdfContent = ({ vo, companyDetails, meta }) => {
             <TableRow sx={pdfHeadRowSx}>
               <TableCell style={center}>Payment Mode</TableCell>
               <TableCell style={center}>Transferred To</TableCell>
-              <TableCell style={center}>UTR No</TableCell>
-              <TableCell style={center}>UTR Date</TableCell>
+              <TableCell style={center}>UTI No</TableCell>
+              <TableCell style={center}>UTI Date</TableCell>
               <TableCell style={center}>Issued From</TableCell>
               <TableCell style={center}>Amount</TableCell>
             </TableRow>
@@ -1584,7 +1584,7 @@ const Payment = ({ selectedRow }) => {
                     <TextField
                       id="chequeNo"
                       name="chequeNo"
-                      label="UTR No"
+                      label="UTI No"
                       size="small"
                       value={formData.chequeNo}
                       disabled={isSubmitted}
@@ -1599,7 +1599,7 @@ const Payment = ({ selectedRow }) => {
                   <FormControl fullWidth>
                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                       <DatePicker
-                        label="UTR Date"
+                        label="UTI Date"
                         value={formData.chequeDate ? dayjs(formData.chequeDate) : null}
                         onChange={(newValue) => setFormData({ ...formData, chequeDate: newValue })}
                         disabled={isSubmitted}

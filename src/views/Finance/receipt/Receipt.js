@@ -207,8 +207,8 @@ const getListValue = (row, key) => {
 const columns = [
   { accessorKey: 'docId', header: 'Doc Id' },
   { accessorKey: 'customerName', header: 'Customer Name' },
-  { accessorKey: 'chequeUtiNo', header: 'UTR No' },
-  { accessorKey: 'chequeUtiDate', header: 'UTR Date' },
+  { accessorKey: 'chequeUtiNo', header: 'UTI No' },
+  { accessorKey: 'chequeUtiDate', header: 'UTI Date' },
   { accessorKey: 'receiptAmt', header: 'Receipt Amount' },
   { accessorKey: 'onAccount', header: 'On Account' },
   { accessorKey: 'status', header: 'Status' },
@@ -877,7 +877,7 @@ const Receipt = ({ selectedRow }) => {
                   <FormControl fullWidth variant="filled">
                     <TextField
                       id="chequeUtiNo"
-                      label="UTR No"
+                      label="UTI No"
                       size="small"
                       value={formData.chequeUtiNo}
                       disabled={isSubmitted}
@@ -890,7 +890,7 @@ const Receipt = ({ selectedRow }) => {
                   <FormControl fullWidth>
                     <LocalizationProvider dateAdapter={AdapterDayjs}>
                       <DatePicker
-                        label="UTR Date"
+                        label="UTI Date"
                         value={formData.chequeUtiDate ? dayjs(formData.chequeUtiDate) : null}
                         onChange={(newValue) => setFormData({ ...formData, chequeUtiDate: newValue })}
                         disabled={isSubmitted}
