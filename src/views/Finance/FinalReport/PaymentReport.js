@@ -307,19 +307,6 @@ function PaymentReport() {
         { accessorKey: 'chequeno', header: 'UTI No', size: 80 },
         { accessorKey: 'chequedate', header: 'UTI Date', size: 120 },
         {
-          accessorKey: 'onaccount',
-          header: 'On Account',
-          size: 80,
-          Cell: ({ cell }) => (
-            <div style={{ textAlign: 'right', width: '100%' }}>
-              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-            </div>
-          ),
-          muiTableHeadCellProps: {
-            align: 'right'
-          }
-        },
-        {
           accessorKey: 'netamount',
           header: 'Net Amount',
           size: 80,
@@ -332,6 +319,7 @@ function PaymentReport() {
             align: 'right'
           }
         },
+        { accessorKey: 'status', header: 'Status', size: 90 },
         { accessorKey: 'invno', header: 'Inv No', size: 80 },
         { accessorKey: 'invdate', header: 'Inv Date', size: 150 },
         { accessorKey: 'refno', header: 'Ref No', size: 80 },
@@ -405,6 +393,19 @@ function PaymentReport() {
           accessorKey: 'outstanding',
           header: 'Outstanding Amt',
           size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'onaccount',
+          header: 'On Account',
+          size: 40,
           Cell: ({ cell }) => (
             <div style={{ textAlign: 'right', width: '100%' }}>
               {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
