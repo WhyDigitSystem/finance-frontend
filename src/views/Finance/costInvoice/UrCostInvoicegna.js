@@ -1415,7 +1415,7 @@ const UrCostInvoicegna = ({ selectedRow }) => {
                     />
                   </FormControl>
                 </div>
-                <div className="col-md-3 mb-3">
+                {/* <div className="col-md-3 mb-3">
                   <FormControl fullWidth size="small">
                     <TextField
                       label="V Id"
@@ -1448,7 +1448,7 @@ const UrCostInvoicegna = ({ selectedRow }) => {
                     </LocalizationProvider>
                     {fieldErrors.vdate && <p className="dateErrMsg">V Date is required</p>}
                   </FormControl>
-                </div>
+                </div> */}
                 <div className="col-md-3 mb-3">
                   <FormControl size="small" variant="outlined" fullWidth error={!!fieldErrors.stateCode}>
                     <InputLabel id="demo-simple-select-label">{<span>State Code</span>}</InputLabel>

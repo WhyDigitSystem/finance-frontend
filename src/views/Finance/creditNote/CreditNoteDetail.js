@@ -1693,16 +1693,16 @@ const IrnCreditNote = ({ selectedRow }) => {
               <div className="col-md-3 mb-3">
                 <Autocomplete
                   options={originBillList}
-                  getOptionLabel={(option) => option.docId || ''}
+                  getOptionLabel={(option) => option.vid || ''}
                   disabled={formData.status === 'TAX'}
                   sx={{ width: '100%' }}
                   size="small"
-                  value={formData.originBillNo ? originBillList.find((c) => c.docId === formData.originBillNo) || null : null}
+                  value={formData.originBillNo ? originBillList.find((c) => c.vid === formData.originBillNo) || null : null}
                   onChange={(event, value) => {
                     handleOriginBillSelection(value);
                     setFormData((prev) => ({
                       ...prev,
-                      originBillNo: value ? value.docId : ''
+                      originBillNo: value ? value.vid : ''
                     }));
                   }}
                   renderInput={(params) => (

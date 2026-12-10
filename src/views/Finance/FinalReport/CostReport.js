@@ -298,6 +298,7 @@ function CostReport() {
           { accessorKey: 'chargeCode', header: 'Charge Code', size: 80 },
           { accessorKey: 'gstPercentage', header: 'Tax %', size: 80 },
           // { accessorKey: 'totalTds', header: 'Tds ', size: 80 },
+          { accessorKey: 'approvestatus', header: 'Status', size: 50 },
           {
             accessorKey: 'qty',
             header: 'Qty',
@@ -435,7 +436,8 @@ function CostReport() {
             muiTableHeadCellProps: {
               align: 'right'
             }
-          }
+          },
+          { accessorKey: 'approvestatus', header: 'Status', size: 50 },
         ];
   };
 

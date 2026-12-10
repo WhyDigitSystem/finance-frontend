@@ -289,193 +289,195 @@ function ReceiptReport() {
   const getColumns = () => {
     return formData.viewMode === 'details'
       ? [
-          { accessorKey: 'docid', header: 'Doc ID', size: 80 },
-          { accessorKey: 'docdate', header: 'Date', size: 80 },
-          { accessorKey: 'chequeNo', header: 'UTI No', size: 80 },
-          { accessorKey: 'chequeDate', header: 'UTI Date', size: 120 },
-          { accessorKey: 'customerName', header: 'Customer', size: 120 },
-          {
-            accessorKey: 'receiptAmount',
-            header: 'Receipt Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'onAccount',
-            header: 'On Account',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'netAmount',
-            header: 'Net Amount',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          { accessorKey: 'invoiceNo', header: 'Invoice No', size: 80 },
-          { accessorKey: 'invoiceDate', header: 'Invoice Date', size: 120 },
-          { accessorKey: 'refNo', header: 'Ref No', size: 80 },
-          { accessorKey: 'refDate', header: 'Ref Date', size: 80 },
-          {
-            accessorKey: 'amount',
-            header: 'Bill Amount',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'gstAmount',
-            header: 'Tax Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'tdsAmount1',
-            header: 'Tds Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'chargeamount',
-            header: 'Total Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'settledAmount',
-            header: 'Settled Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'outStanding',
-            header: 'Outstanding Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
+        { accessorKey: 'docid', header: 'Doc ID', size: 80 },
+        { accessorKey: 'docdate', header: 'Date', size: 80 },
+        { accessorKey: 'chequeNo', header: 'UTI No', size: 80 },
+        { accessorKey: 'chequeDate', header: 'UTI Date', size: 120 },
+        { accessorKey: 'customerName', header: 'Customer', size: 120 },
+        {
+          accessorKey: 'receiptAmount',
+          header: 'Receipt Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
           }
-        ]
+        },
+        {
+          accessorKey: 'onAccount',
+          header: 'On Account',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'netAmount',
+          header: 'Net Amount',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        { accessorKey: 'approvestatus', header: 'Status', size: 50 },
+        { accessorKey: 'invoiceNo', header: 'Invoice No', size: 80 },
+        { accessorKey: 'invoiceDate', header: 'Invoice Date', size: 120 },
+        { accessorKey: 'refNo', header: 'Ref No', size: 80 },
+        { accessorKey: 'refDate', header: 'Ref Date', size: 80 },
+        {
+          accessorKey: 'amount',
+          header: 'Bill Amount',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'gstAmount',
+          header: 'Tax Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'tdsAmount1',
+          header: 'Tds Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'chargeamount',
+          header: 'Total Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'settledAmount',
+          header: 'Settled Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'outStanding',
+          header: 'Outstanding Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        }
+      ]
       : [
-          { accessorKey: 'docId', header: 'Doc Id', size: 100 },
-          { accessorKey: 'docDate', header: 'Date', size: 100 },
-          { accessorKey: 'chequeNo', header: 'UTI No', size: 100 },
-          { accessorKey: 'chequeDate', header: 'UTI Date', size: 100 },
-          { accessorKey: 'customerName', header: 'Customer Name', size: 200 },
-          { accessorKey: 'bankAccount', header: 'Bank Account', size: 100 },
-          {
-            accessorKey: 'receiptAmount',
-            header: 'Receipt Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'tdsAmount',
-            header: 'Tds Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'onAccount',
-            header: 'On Account',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
-          },
-          {
-            accessorKey: 'netAmount',
-            header: 'Net Amt',
-            size: 80,
-            Cell: ({ cell }) => (
-              <div style={{ textAlign: 'right', width: '100%' }}>
-                {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
-              </div>
-            ),
-            muiTableHeadCellProps: {
-              align: 'right'
-            }
+        { accessorKey: 'docId', header: 'Doc Id', size: 100 },
+        { accessorKey: 'docDate', header: 'Date', size: 100 },
+        { accessorKey: 'chequeNo', header: 'UTI No', size: 100 },
+        { accessorKey: 'chequeDate', header: 'UTI Date', size: 100 },
+        { accessorKey: 'customerName', header: 'Customer Name', size: 200 },
+        { accessorKey: 'bankAccount', header: 'Bank Account', size: 100 },
+        { accessorKey: 'approvedStatus', header: 'Status', size: 50 },
+        {
+          accessorKey: 'receiptAmount',
+          header: 'Receipt Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
           }
-        ];
+        },
+        {
+          accessorKey: 'tdsAmount',
+          header: 'Tds Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'onAccount',
+          header: 'On Account',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        },
+        {
+          accessorKey: 'netAmount',
+          header: 'Net Amt',
+          size: 80,
+          Cell: ({ cell }) => (
+            <div style={{ textAlign: 'right', width: '100%' }}>
+              {cell.getValue() !== undefined && cell.getValue() !== null ? Number(cell.getValue()).toLocaleString('en-IN') : '-'}
+            </div>
+          ),
+          muiTableHeadCellProps: {
+            align: 'right'
+          }
+        }
+      ];
   };
 
   const getSumFields = () => {
@@ -571,25 +573,25 @@ function ReceiptReport() {
       const headers =
         formData.viewMode === 'details'
           ? [
-              'Doc ID',
-              'Date',
-              'UTI No',
-              'UTI Date',
-              'Customer',
-              'Receipt Amt',
-              'On Account',
-              'Net Amt',
-              'Invoice No',
-              'Invoice Date',
-              'Ref No',
-              'Ref Date',
-              'Bill Amt',
-              'Tax Amt',
-              'Tds Amt',
-              'Total Amt',
-              'Settled Amt',
-              'Outstanding Amt'
-            ]
+            'Doc ID',
+            'Date',
+            'UTI No',
+            'UTI Date',
+            'Customer',
+            'Receipt Amt',
+            'On Account',
+            'Net Amt',
+            'Invoice No',
+            'Invoice Date',
+            'Ref No',
+            'Ref Date',
+            'Bill Amt',
+            'Tax Amt',
+            'Tds Amt',
+            'Total Amt',
+            'Settled Amt',
+            'Outstanding Amt'
+          ]
           : ['Doc ID', 'Date', 'UTI No', 'UTI Date', 'Customer', 'Bank Account', 'Received Amt', 'Tds Amount', 'On Account', 'Net Amount'];
 
       const headerRow = sheet.addRow(headers);
@@ -608,37 +610,37 @@ function ReceiptReport() {
         const rowValues =
           formData.viewMode === 'details'
             ? [
-                item.docid,
-                formatDate(item.docdate),
-                item.chequeNo || '-',
-                formatDate(item.chequeDate),
-                item.customerName || '-',
-                item.receiptAmount,
-                item.onAccount,
-                item.netAmount,
-                item.invoiceNo,
-                formatDate(item.invoiceDate),
-                item.refNo,
-                formatDate(item.refDate),
-                item.amount,
-                item.gstAmount,
-                item.tdsAmount,
-                item.chargeamount,
-                item.settledAmount,
-                item.outStanding
-              ]
+              item.docid,
+              formatDate(item.docdate),
+              item.chequeNo || '-',
+              formatDate(item.chequeDate),
+              item.customerName || '-',
+              item.receiptAmount,
+              item.onAccount,
+              item.netAmount,
+              item.invoiceNo,
+              formatDate(item.invoiceDate),
+              item.refNo,
+              formatDate(item.refDate),
+              item.amount,
+              item.gstAmount,
+              item.tdsAmount,
+              item.chargeamount,
+              item.settledAmount,
+              item.outStanding
+            ]
             : [
-                item.docId,
-                formatDate(item.docDate),
-                item.chequeNo,
-                formatDate(item.chequeDate),
-                item.customerName,
-                item.bankAccount,
-                item.receiptAmount,
-                item.tdsAmount,
-                item.onAccount,
-                item.netAmount
-              ];
+              item.docId,
+              formatDate(item.docDate),
+              item.chequeNo,
+              formatDate(item.chequeDate),
+              item.customerName,
+              item.bankAccount,
+              item.receiptAmount,
+              item.tdsAmount,
+              item.onAccount,
+              item.netAmount
+            ];
 
         const dataRow = sheet.addRow(rowValues);
 

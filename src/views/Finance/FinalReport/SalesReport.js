@@ -404,6 +404,7 @@ function SalesReport() {
             align: 'right'
           }
         },
+        { accessorKey: 'approvestatus', header: 'Status', size: 50 },
         { accessorKey: 'chargetype', header: 'Charge Type', size: 80 },
         { accessorKey: 'chargename', header: 'Charge Name', size: 80 },
         { accessorKey: 'chargecode', header: 'Charge Code', size: 80 }
@@ -492,7 +493,8 @@ function SalesReport() {
           muiTableHeadCellProps: {
             align: 'right'
           }
-        }
+        },
+        { accessorKey: 'approvestatus', header: 'Status', size: 50 },
       ];
   };
 

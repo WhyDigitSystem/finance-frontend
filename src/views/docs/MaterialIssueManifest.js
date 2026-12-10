@@ -556,6 +556,7 @@ export const MaterialIssueManifest = () => {
                       label="Ref No"
                       size="small"
                       value={formData.refNo}
+                      disabled
                       onChange={(e) => setFormData({ ...formData, refNo: e.target.value })}
                       error={!!fieldErrors.refNo}
                       helperText={fieldErrors.refNo}

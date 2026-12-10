@@ -93,27 +93,27 @@ const reportChildren = [
   //   url: '/finance/FinalReport/ReceiptReport',
   //   visible: hasScreenAccess('RR')
   // },
-  // {
-  //   id: 'salesReport',
-  //   title: 'Sales Report',
-  //   type: 'item',
-  //   url: '/finance/FinalReport/SalesReport',
-  //   visible: hasScreenAccess('SLR')
-  // },
-  // {
-  //   id: 'costReport',
-  //   title: 'Cost Report',
-  //   type: 'item',
-  //   url: '/finance/FinalReport/CostReport',
-  //   visible: hasScreenAccess('CSTR')
-  // },
-  // {
-  //   id: 'receiptReport',
-  //   title: 'Receipt Report',
-  //   type: 'item',
-  //   url: '/finance/FinalReport/receiptReportD&S',
-  //   visible: hasScreenAccess('RCR')
-  // },
+  {
+    id: 'salesReport',
+    title: 'Sales Report',
+    type: 'item',
+    url: '/finance/FinalReport/SalesReport',
+    visible: hasScreenAccess('SLR')
+  },
+  {
+    id: 'costReport',
+    title: 'Cost Report',
+    type: 'item',
+    url: '/finance/FinalReport/CostReport',
+    visible: hasScreenAccess('CSTR')
+  },
+  {
+    id: 'receiptReport',
+    title: 'Receipt Report',
+    type: 'item',
+    url: '/finance/FinalReport/receiptReportD&S',
+    visible: hasScreenAccess('RCR')
+  },
   {
     id: 'paymentReport',
     title: 'Payment Report',
