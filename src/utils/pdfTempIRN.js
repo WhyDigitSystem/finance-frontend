@@ -3,11 +3,71 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/
 import dayjs from 'dayjs';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { toWords } from 'number-to-words';
 import { useEffect, useState } from 'react';
 import apiCalls from 'apicall';
 
 const dummyImageURL = 'https://t3.ftcdn.net/jpg/04/62/93/66/240_F_462936689_BpEEcxfgMuYPfTaIAOC1tCDurmsno7Sp.jpg';
+
+const formatAmount = (value) =>
+  parseFloat(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// The annexure sits outside #main-content, so it is drawn on its own page(s) instead of being captured with it
+const addAnnexurePages = (pdf, row) => {
+  if (!row.irnCreditNoteAnnexureVO?.length) return;
+
+  const margin = 10;
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  pdf.addPage();
+  pdf.setTextColor(0, 0, 0);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(10);
+  pdf.text(`Invoice: ${row.vid || ''}`, margin, 15);
+  pdf.text(`Credit Date: ${row.vdate ? dayjs(row.vdate).format('DD-MM-YYYY') : 'N/A'}`, pageWidth / 2, 15, { align: 'center' });
+  pdf.text(`Credit No: ${row.docId || ''}`, pageWidth - margin, 15, { align: 'right' });
+  pdf.setFontSize(12);
+  pdf.text('ANNEXURE - A', pageWidth / 2, 25, { align: 'center' });
+
+  autoTable(pdf, {
+    startY: 30,
+    margin: { top: 15, bottom: 15, left: margin, right: margin },
+    theme: 'grid',
+    head: [['Date', 'Transaction No', 'KIT Id', 'Kit Description', 'SKU Type', 'Qty', 'Rate', 'Amount']],
+    body: row.irnCreditNoteAnnexureVO.map((item) => [
+      item.transDate ? dayjs(item.transDate).format('DD-MM-YYYY') : 'N/A',
+      item.transNo,
+      item.kitId,
+      item.dsec,
+      item.skuType,
+      item.qty,
+      formatAmount(item.rate),
+      formatAmount(item.amount)
+    ]),
+    rowPageBreak: 'avoid',
+    styles: { fontSize: 8, textColor: 0, lineColor: 0, lineWidth: 0.2 },
+    headStyles: { fillColor: [103, 58, 183], textColor: 255 },
+    columnStyles: {
+      0: { cellWidth: 20 },
+      5: { halign: 'center', cellWidth: 12 },
+      6: { halign: 'right', cellWidth: 20 },
+      7: { halign: 'right', cellWidth: 24 }
+    }
+  });
+
+  const subTotal = row.annexureSubTotal ?? row.irnCreditNoteAnnexureVO.reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
+  let subTotalY = pdf.lastAutoTable.finalY + 8;
+  if (subTotalY > pageHeight - margin) {
+    pdf.addPage();
+    subTotalY = 15;
+  }
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(10);
+  pdf.text(`Sub Total: ${formatAmount(subTotal)}`, pageWidth - margin, subTotalY, { align: 'right' });
+};
+
 const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
   const [open, setOpen] = useState(false);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -15,6 +75,12 @@ const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
   const [companyDetails, setCompanyDetails] = useState([]);
   const [orgId, setOrgId] = useState(localStorage.getItem('orgId'));
   const [userType, setUserType] = useState(localStorage.getItem('userType'));
+  const cellStyle = {
+    border: '1px solid #000000',
+    padding: '8px 6px',
+    verticalAlign: 'middle'
+  };
+
   const styles = {
     container: {
       textAlign: 'center',
@@ -122,6 +188,8 @@ const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
       pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
     }
+
+    addAnnexurePages(pdf, row);
 
     pdf.save(`Tax-Invoice_${row.docId}.pdf`);
   };
@@ -238,22 +306,22 @@ const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
                 </div>
               </div>
             )}
-            <div style={{ marginRight: '100px' }}>
-              <strong style={{ fontSize: '20px' }}>CREDIT NOTE</strong>
+            <div style={{ flexShrink: 0, padding: '0 16px', whiteSpace: 'nowrap' }}>
+              <strong style={{ fontSize: '20px', whiteSpace: 'nowrap' }}>CREDIT NOTE</strong>
             </div>
-            <div style={{ fontSize: '14px' }}>
+            <div style={{ fontSize: '14px', flexShrink: 0, whiteSpace: 'nowrap' }}>
               <div style={{ display: 'flex', marginBottom: '6px' }}>
-                <span style={{ width: '110px', fontWeight: '500' }}>Invoice</span>
+                <span style={{ width: '95px', fontWeight: '500' }}>Invoice</span>
                 <span>: <strong>{row.vid}</strong></span>
               </div>
 
               <div style={{ display: 'flex', marginBottom: '6px' }}>
-                <span style={{ width: '110px', fontWeight: '500' }}>Credit Date</span>
+                <span style={{ width: '95px', fontWeight: '500' }}>Credit Date</span>
                 <span>: <strong>{row.vdate ? dayjs(row.vdate).format('DD-MM-YYYY') : 'N/A'}</strong></span>
               </div>
 
               <div style={{ display: 'flex' }}>
-                <span style={{ width: '110px', fontWeight: '500' }}>Credit No</span>
+                <span style={{ width: '95px', fontWeight: '500' }}>Credit No</span>
                 <span>: <strong>{row.docId}</strong></span>
               </div>
             </div>
@@ -328,35 +396,45 @@ const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
               tableLayout: 'fixed'
             }}
           >
+            <colgroup>
+              <col style={{ width: '10%' }} />
+              <col style={{ width: '28%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '10%' }} />
+              <col style={{ width: '10%' }} />
+              <col style={{ width: '7%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '15%' }} />
+            </colgroup>
             <thead>
               <tr style={{ backgroundColor: '#673ab7', color: '#fff' }}>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>HSN/SAC</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Description</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Qty</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Rate</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>FC Amount</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Tax %</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Tax Amount</th>
-                <th style={{ border: '1px solid #000000', padding: '10px' }}>Amount</th>
+                <th style={{ ...cellStyle, textAlign: 'center' }}>HSN/SAC</th>
+                <th style={{ ...cellStyle, textAlign: 'left' }}>Description</th>
+                <th style={{ ...cellStyle, textAlign: 'center' }}>Qty</th>
+                <th style={{ ...cellStyle, textAlign: 'right' }}>Rate</th>
+                <th style={{ ...cellStyle, textAlign: 'right' }}>FC Amount</th>
+                <th style={{ ...cellStyle, textAlign: 'center' }}>Tax %</th>
+                <th style={{ ...cellStyle, textAlign: 'right' }}>Tax Amount</th>
+                <th style={{ ...cellStyle, textAlign: 'right' }}>Amount</th>
               </tr>
             </thead>
             <tbody>
               {row.irnCreditNoteDetailsVO?.map((item, index) => (
                 <tr key={index} style={{ borderBottom: '1px solid #000000' }}>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>{item.govChargeCode}</td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>{item.description}</td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>{item.qty}</td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>
+                  <td style={{ ...cellStyle, textAlign: 'center' }}>{item.sac}</td>
+                  <td style={{ ...cellStyle, textAlign: 'left', wordBreak: 'break-word' }}>{item.description}</td>
+                  <td style={{ ...cellStyle, textAlign: 'center' }}>{item.qty}</td>
+                  <td style={{ ...cellStyle, textAlign: 'right' }}>
                     {parseFloat(item.rate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>
+                  <td style={{ ...cellStyle, textAlign: 'right' }}>
                     {parseFloat(item.fcAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>{item.gstpercent}</td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>
+                  <td style={{ ...cellStyle, textAlign: 'center' }}>{item.gstpercent}</td>
+                  <td style={{ ...cellStyle, textAlign: 'right' }}>
                     {parseFloat(item.gstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  <td style={{ border: '1px solid #000000', padding: '10px' }}>
+                  <td style={{ ...cellStyle, textAlign: 'right' }}>
                     {parseFloat(item.lcAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
                 </tr>
@@ -569,7 +647,7 @@ const GeneratePdfTempIRN = ({ row, callBackFunction, modalClose }) => {
             >
               <thead>
                 <tr>
-                  <th style={{ border: '1px solid #000000', padding: '10px', width: 96 }}>Date</th>
+                  <th style={{ border: '1px solid #000000', padding: '10px', width: 110 }}>Date</th>
                   <th style={{ border: '1px solid #000000', padding: '10px', width: 116 }}>Transaction No</th>
                   <th style={{ border: '1px solid #000000', padding: '10px', width: 57 }}>KIT Id</th>
                   <th style={{ border: '1px solid #000000', padding: '10px', width: 256 }}>Kit Description</th>
